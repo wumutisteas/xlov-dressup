@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>XLOV Chibi Dress-Up</title>
+  <style>
+    :root {
+      --bg: #fff6fb;
+      --panel: rgba(255, 250, 254, 0.86);
+      --panel-2: rgba(255, 244, 251, 0.92);
+      --text: #4b3154;
+      --muted: #8a6d96;
+      --pixel-pink: #f48cc0;
+      --pixel-pink-dark: #df6da7;
+      --pixel-pink-light: #ffd7ea;
+      --pixel-lav: #c7b2ff;
+      --border: rgba(244, 140, 192, 0.55);
+
+      --name-wumuti: #ff8f9c;
+      --name-rui: #ff9fd2;
+      --name-haru: #f6d56b;
+      --name-hyun: #85c5ff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Courier New", Courier, system-ui, monospace;
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(244, 140, 192, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(199, 178, 255, 0.14) 1px, transparent 1px),
+        radial-gradient(circle at 14% 12%, rgba(255, 196, 224, 0.72), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(199, 238, 255, 0.72), transparent 46%),
+        radial-gradient(circle at 22% 84%, rgba(255, 243, 186, 0.72), transparent 48%),
+        radial-gradient(circle at 82% 86%, rgba(224, 204, 255, 0.72), transparent 48%),
+        linear-gradient(165deg, #fff8fc 0%, #f7f4ff 52%, #f4fcff 100%);
+      background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+
+    button {
+      border: 2px solid var(--pixel-pink);
+      background: #fff9fc;
+      color: #6b4778;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-family: "Courier New", Courier, system-ui, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(244, 140, 192, 0.45);
+    }
+
+    button.is-active {
+      background: var(--pixel-pink);
+      border-color: var(--pixel-pink-dark);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--pixel-pink-dark);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen { display: none; flex-direction: column; gap: 14px; }
+    .screen.is-active { display: flex; }
+
+    #screen-eras.is-active { flex: 1; justify-content: center; }
+
+    .eras-nav-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .eras-nav-row button {
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      border-radius: 8px;
+    }
+
+    .btn-continue {
+      background: #ffe0ef;
+      border: 3px solid var(--pixel-pink);
+      color: #d95d9c;
+      box-shadow:
+        inset -2px -2px 0 var(--pixel-pink-dark),
+        inset 2px 2px 0 #ffffff,
+        0 4px 0 var(--pixel-pink-dark);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 3px solid var(--pixel-pink);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 0 rgba(244, 140, 192, 0.35), 0 12px 24px rgba(130, 95, 155, 0.12);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .member-card {
+      background: var(--panel-2);
+      border: 3px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(244, 140, 192, 0.28);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .member-card:hover { transform: translateY(-2px); }
+    .member-card.is-selected {
+      border-color: var(--pixel-pink-dark);
+      box-shadow: 0 0 0 2px #ffd7ea, 0 6px 0 var(--pixel-pink-dark);
+    }
+
+    .era-card { min-height: 112px; padding: 16px 12px; gap: 6px; }
+
+    .era-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-shadow:
+        -1px -1px 0 rgba(75, 49, 84, 0.55),
+         1px -1px 0 rgba(75, 49, 84, 0.55),
+        -1px  1px 0 rgba(75, 49, 84, 0.55),
+         1px  1px 0 rgba(75, 49, 84, 0.55),
+         0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .era-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #6b4778;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .member-thumb-wrap {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      border: 2px solid rgba(244, 140, 192, 0.55);
+    }
+
+    .member-thumb-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .member-photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #8c5d99;
+      background: linear-gradient(135deg, #ffe6f2, #ece6ff);
+      text-align: center;
+      padding: 6px;
+    }
+
+    .member-name {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 0 rgba(75, 49, 84, 0.35), 0 0 8px rgba(255, 255, 255, 0.75);
+    }
+
+    .member-name--wumuti { color: var(--name-wumuti); }
+    .member-name--rui    { color: var(--name-rui); }
+    .member-name--haru   { color: var(--name-haru); }
+    .member-name--hyun   { color: var(--name-hyun); }
+
+    .pixel-play-window {
+      width: 100%;
+      border: 3px solid var(--pixel-pink);
+      border-radius: 8px;
+      background: #fff2f8;
+      box-shadow: 0 6px 0 var(--pixel-pink-dark), 0 12px 24px rgba(244, 140, 192, 0.25);
+      overflow: hidden;
+    }
+
+    .pixel-window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: linear-gradient(90deg, #ffaad4, #ffc9e3);
+      border-bottom: 2px solid var(--pixel-pink);
+    }
+
+    .pixel-hearts { display: flex; gap: 5px; font-size: 0.72rem; line-height: 1; }
+    .pixel-hearts span:nth-child(1) { color: #c7b2ff; }
+    .pixel-hearts span:nth-child(2) { color: #ff7ab8; }
+    .pixel-hearts span:nth-child(3) { color: #ffffff; }
+
+    .pixel-close {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+      background: #f48cc0;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .pixel-window-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pixel-prompt { font-size: 0.88rem; font-weight: 700; color: #ec78b4; letter-spacing: 0.04em; }
+
+    .play-btn {
+      min-width: 168px;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: #ffe0ef;
+      border: 3px solid var(--pixel-pink);
+      color: #e969ab;
+      box-shadow: inset -2px -2px 0 var(--pixel-pink-dark), inset 2px 2px 0 #ffffff, 0 4px 0 var(--pixel-pink-dark);
+    }
+
+    .stage-wrap {
+      background: #fff;
+      color: #18131f;
+      border: 3px solid var(--pixel-pink);
+      border-radius: 12px;
+      padding: 12px 12px 26px;
+      box-shadow: 0 8px 0 rgba(244, 140, 192, 0.35), 0 14px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fce7f3, #ede9fe);
+      touch-action: none;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .stickers-layer { position: absolute; inset: 0; z-index: 10; }
+
+    .sticker {
+      position: absolute;
+      font-size: 2rem;
+      line-height: 1;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .character-name-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      padding: 4px 2px;
+    }
+
+    .picker-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .picker-group:last-child { margin-bottom: 0; }
+    .picker-label { font-size: 0.75rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .picker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.4; }
+
+    /* DOLLHOUSE SCREEN */
+    .dollhouse-frame {
+      background: #fff;
+      border: 4px solid var(--pixel-pink);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 0 rgba(244, 140, 192, 0.35), 0 14px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .dollhouse-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 3px solid rgba(244, 140, 192, 0.55);
+      background: linear-gradient(180deg, #fce7f3 0%, #fce7f3 66%, #e7d1df 66%, #dcc2d3 100%);
+      touch-action: none;
+    }
+
+    .dollhouse-room-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .dollhouse-wall-label {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px solid var(--pixel-pink);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .dollhouse-chibis {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+
+    .dh-chibi {
+      position: absolute;
+      width: 34%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .dh-chibi img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(75, 49, 84, 0.2));
+    }
+
+    .dh-chibi-tag {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid var(--pixel-pink);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen is-active">
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.12rem;color:#d95d9c;">Choose a Character</h2>
+        <p class="hint">Select the member you want to customize, then press Play.</p>
+      </div>
+      <div id="member-grid" class="grid-2"></div>
+      <div class="pixel-play-window" role="region" aria-label="Start game">
+        <div class="pixel-window-bar">
+          <div class="pixel-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>
+          <span class="pixel-close" aria-hidden="true">×</span>
+        </div>
+        <div class="pixel-window-body">
+          <div class="pixel-prompt">start game?</div>
+          <button type="button" id="btn-play" class="play-btn">♥ Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE SELECTION -->
+    <section id="screen-eras" class="screen">
+      <div class="card" style="text-align:center;">
+        <h2 style="margin:0 0 6px;font-size:1.12rem;color:#d95d9c;">Performance Selection</h2>
+        <p class="hint">Pick an era to customize a style from, then hit Continue.</p>
+      </div>
+      <div id="era-list" class="grid-2"></div>
+      <div class="eras-nav-row">
+        <button type="button" data-screen="home">← Back</button>
+        <button type="button" id="btn-continue" class="btn-continue">Continue →</button>
+      </div>
+    </section>
+
+    <!-- DRESS-UP & STICKER STUDIO -->
+    <section id="screen-studio" class="screen">
+      <div id="stage-wrap" class="stage-wrap">
+        <div id="chibi-stage" class="stage">
+          <img id="layer-bg" class="layer" alt="" />
+          <img id="layer-base" class="layer" alt="Chibi base" />
+          <img id="layer-mouth" class="layer" alt="" />
+          <img id="layer-eyes" class="layer" alt="" />
+          <img id="layer-outfit" class="layer" alt="" />
+          <img id="layer-hair" class="layer" alt="" />
+          <div id="stickers-layer" class="stickers-layer"></div>
+        </div>
+        <div id="polaroid-caption" class="polaroid-caption">TOOTH GEM CHIWAWA</div>
+      </div>
+
+      <div class="card">
+        <div class="picker-group">
+          <div class="picker-label">Character Name</div>
+          <div id="character-name-display" class="character-name-value">Wumuti</div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-label">Eyes</div>
+          <div id="eyes-picker" class="picker-row"></div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-label">Mouth</div>
+          <div id="mouth-picker" class="picker-row"></div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-label">Hair</div>
+          <div id="hair-picker" class="picker-row"></div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-label">Outfits</div>
+          <div id="outfit-picker" class="picker-row"></div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-label">Stickers (Drag to Move)</div>
+          <div id="sticker-picker" class="picker-row"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-clear-stickers">Clear Stickers</button>
+        <button type="button" id="btn-export-png">Save Polaroid PNG</button>
+      </div>
+
+      <button type="button" id="btn-go-dollhouse" class="btn-continue" style="width:100%;padding:12px;font-size:0.95rem;font-weight:800;">
+        Continue to Dollhouse →
+      </button>
+    </section>
+
+    <!-- DOLLHOUSE SCREEN -->
+    <section id="screen-dollhouse" class="screen">
+      <div class="card" style="text-align:center;">
+        <h2 id="dollhouse-title" style="margin:0 0 6px;font-size:1.12rem;color:#d95d9c;">Era Dollhouse</h2>
+        <p class="hint">Drag your chibis anywhere in the room! Double-tap a chibi to remove it.</p>
+      </div>
+
+      <div class="dollhouse-frame">
+        <div id="dollhouse-stage" class="dollhouse-stage">
+          <img id="dollhouse-bg-img" class="dollhouse-room-bg" alt="" />
+          <div id="dollhouse-wall-label" class="dollhouse-wall-label">TOOTH GEM CHIWAWA</div>
+          <div id="dollhouse-chibis" class="dollhouse-chibis"></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span id="dollhouse-count" style="font-size:0.82rem;font-weight:800;color:var(--muted);">1 / 4 members in room</span>
+        <button type="button" id="btn-clear-dollhouse">Clear Room</button>
+      </div>
+
+      <div class="eras-nav-row">
+        <button type="button" id="btn-add-another">+ Add Another Chibi</button>
+        <button type="button" id="btn-export-dollhouse" class="btn-continue">Download PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CHIBI_ASSETS = {
+      members: [
+        { id: 'wumuti', name: 'Wumuti', baseSrc: './IMG_5689.png', photoSrc: './IMG_5695.jpeg' },
+        { id: 'rui', name: 'Rui', baseSrc: './IMG_5689.png', photoSrc: './IMG_5696.jpeg' },
+        { id: 'haru', name: 'Haru', baseSrc: './IMG_5689.png', photoSrc: './IMG_5697.jpeg' },
+        { id: 'hyun', name: 'Hyun', baseSrc: './IMG_5688.png', photoSrc: './IMG_5699.jpeg' },
+      ],
+      eras: [
+        {
+          id: 'tooth-gem-chiwawa',
+          label: 'Tooth Gem Chiwawa',
+          color: '#ff85b8',
+          bg: '',
+          tint: '#fce7f3',
+          roomBg: '', // add e.g. './dollhouse-tooth-gem.png'
+          wallColor: '#ffe3f1',
+          floorColor: '#f5c6dd',
+        },
+        {
+          id: 'hush',
+          label: 'Hush',
+          color: '#b49bff',
+          bg: '',
+          tint: '#ede9fe',
+          roomBg: '', // add e.g. './dollhouse-hush.png'
+          wallColor: '#e8e0ff',
+          floorColor: '#cfbef5',
+        },
+        {
+          id: 'serve',
+          label: 'Serve',
+          color: '#ff968f',
+          bg: '',
+          tint: '#fee2e2',
+          roomBg: '', // add e.g. './dollhouse-serve.png'
+          wallColor: '#ffe1df',
+          floorColor: '#f2c1bd',
+        },
+        {
+          id: 'rizz',
+          label: 'Rizz',
+          color: '#78c6ff',
+          bg: '',
+          tint: '#e0f2fe',
+          roomBg: '', // add e.g. './dollhouse-rizz.png'
+          wallColor: '#d9f0ff',
+          floorColor: '#b7def8',
+        },
+      ],
+      eyes: [
+        { id: 'none', label: 'None', src: '' },
+      ],
+      mouths: [
+        { id: 'none', label: 'None', src: '' },
+      ],
+      hair: [
+        { id: 'none', label: 'None', src: '' },
+        { id: 'wumuti-hair-1', label: 'Hair 1', src: './IMG_5735.png' },
+        { id: 'wumuti-hair-2', label: 'Hair 2', src: './IMG_5745.png' },
+        { id: 'wumuti-hair-3', label: 'Hair 3', src: './IMG_5747.png' },
+        { id: 'wumuti-hair-4', label: 'Hair 4', src: './IMG_5749.png' },
+      ],
+      outfits: [
+        { id: 'none', label: 'None', src: '' },
+      ],
+      stickers: ['✨', '💎', '🖤', '🎀', '⭐', '🍒'],
+    };
+
+    const state = {
+      screen: 'home',
+      memberId: 'wumuti',
+      memberName: 'Wumuti',
+      era: CHIBI_ASSETS.eras[0],
+      bg: '',
+      base: CHIBI_ASSETS.members[0].baseSrc,
+      eyes: '',
+      mouth: '',
+      hair: '',
+      outfit: '',
+      stickers: [],
+      // Saved chibis currently inside the dollhouse (max 4, one per member slot)
+      dollhouseChibis: [],
+    };
+
+    function setScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach((el) => {
+        el.classList.toggle('is-active', el.id === `screen-${name}`);
+      });
+    }
+
+    function setLayer(id, src) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (src) {
+        el.src = src;
+        el.style.display = '';
+      } else {
+        el.removeAttribute('src');
+        el.style.display = 'none';
+      }
+    }
+
+    function updateCaption() {
+      const cap = document.getElementById('polaroid-caption');
+      if (cap) {
+        cap.textContent = state.era.label.toUpperCase();
+      }
+    }
+
+    function updateCharacterName() {
+      const el = document.getElementById('character-name-display');
+      if (el) {
+        el.textContent = state.memberName;
+      }
+    }
+
+    function applyEraToStage(era) {
+      state.era = era;
+      state.bg = era.bg || '';
+      const stage = document.getElementById('chibi-stage');
+      if (stage) {
+        stage.style.background = era.tint || '#fce7f3';
+      }
+      setLayer('layer-bg', state.bg);
+      updateCaption();
+      applyEraToDollhouse(era);
+    }
+
+    function applyEraToDollhouse(era) {
+      const stage = document.getElementById('dollhouse-stage');
+      const bgImg = document.getElementById('dollhouse-bg-img');
+      const label = document.getElementById('dollhouse-wall-label');
+      const title = document.getElementById('dollhouse-title');
+
+      if (stage) {
+        stage.style.background = `linear-gradient(180deg, ${era.wallColor} 0%, ${era.wallColor} 64%, ${era.floorColor} 64%, ${era.floorColor} 100%)`;
+      }
+      if (bgImg) {
+        if (era.roomBg) {
+          bgImg.src = era.roomBg;
+          bgImg.style.display = '';
+        } else {
+          bgImg.removeAttribute('src');
+          bgImg.style.display = 'none';
+        }
+      }
+      if (label) label.textContent = era.label.toUpperCase();
+      if (title) title.textContent = `${era.label} Dollhouse`;
+    }
+
+    function renderMembers() {
+      const grid = document.getElementById('member-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      CHIBI_ASSETS.members.forEach((m) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `member-card${state.memberId === m.id ? ' is-selected' : ''}`;
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'member-thumb-wrap';
+
+        if (m.photoSrc) {
+          const img = document.createElement('img');
+          img.src = m.photoSrc;
+          img.alt = m.name;
+          img.addEventListener('error', () => {
+            img.remove();
+            const fallback = document.createElement('div');
+            fallback.className = 'member-photo-placeholder';
+            fallback.innerHTML = 'Photo slot<br/>soon';
+            thumbWrap.appendChild(fallback);
+          });
+          thumbWrap.appendChild(img);
+        } else {
+          const fallback = document.createElement('div');
+          fallback.className = 'member-photo-placeholder';
+          fallback.innerHTML = 'Photo slot<br/>soon';
+          thumbWrap.appendChild(fallback);
+        }
+
+        const label = document.createElement('span');
+        label.className = `member-name member-name--${m.id}`;
+        label.textContent = m.name;
+
+        card.appendChild(thumbWrap);
+        card.appendChild(label);
+
+        card.addEventListener('click', () => {
+          state.memberId = m.id;
+          state.memberName = m.name;
+          state.base = m.baseSrc;
+          setLayer('layer-base', state.base);
+          updateCharacterName();
+          renderMembers();
+          renderPickers();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderEras() {
+      const list = document.getElementById('era-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      CHIBI_ASSETS.eras.forEach((era) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `member-card era-card${state.era.id === era.id ? ' is-selected' : ''}`;
+        btn.style.background = era.tint;
+        btn.innerHTML = `
+          <span class="era-title" style="color:${era.color};">${era.label}</span>
+          <span class="era-sub">${state.era.id === era.id ? 'Selected' : 'Tap to select'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          applyEraToStage(era);
+          renderEras();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderPickerGroup({ containerId, items, stateKey, layerId }) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.label;
+        const active = state[stateKey] === item.src;
+        btn.classList.toggle('is-active', active);
+        btn.addEventListener('click', () => {
+          state[stateKey] = item.src;
+          setLayer(layerId, item.src);
+          renderPickers();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStickerPicker() {
+      const container = document.getElementById('sticker-picker');
+      if (!container) return;
+      container.innerHTML = '';
+
+      CHIBI_ASSETS.stickers.forEach((emoji) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => {
+          state.stickers.push({ emoji, x: 50, y: 50 });
+          renderStickers();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStickers() {
+      const layer = document.getElementById('stickers-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      state.stickers.forEach((s, idx) => {
+        const el = document.createElement('div');
+        el.className = 'sticker';
+        el.textContent = s.emoji;
+        el.style.left = `${s.x}%`;
+        el.style.top = `${s.y}%`;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const rect = layer.getBoundingClientRect();
+          const move = (ev) => {
+            const x = ((ev.clientX - rect.left) / rect.width) * 100;
+            const y = ((ev.clientY - rect.top) / rect.height) * 100;
+            s.x = Math.max(5, Math.min(95, x));
+            s.y = Math.max(5, Math.min(95, y));
+            el.style.left = `${s.x}%`;
+            el.style.top = `${s.y}%`;
+          };
+          const up = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+        });
+
+        el.addEventListener('dblclick', () => {
+          state.stickers.splice(idx, 1);
+          renderStickers();
+        });
+
+        layer.appendChild(el);
+      });
+    }
+
+    function renderPickers() {
+      renderPickerGroup({ containerId: 'eyes-picker', items: CHIBI_ASSETS.eyes, stateKey: 'eyes', layerId: 'layer-eyes' });
+      renderPickerGroup({ containerId: 'mouth-picker', items: CHIBI_ASSETS.mouths, stateKey: 'mouth', layerId: 'layer-mouth' });
+      renderPickerGroup({ containerId: 'hair-picker', items: CHIBI_ASSETS.hair, stateKey: 'hair', layerId: 'layer-hair' });
+      renderPickerGroup({ containerId: 'outfit-picker', items: CHIBI_ASSETS.outfits, stateKey: 'outfit', layerId: 'layer-outfit' });
+    }
+
+    function loadImg(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        if (!src.startsWith('.') && !src.startsWith('/') && !src.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function drawChibiLayers(ctx, x, y, size) {
+      const ordered = [state.base, state.mouth, state.eyes, state.outfit, state.hair].filter(Boolean);
+      for (const src of ordered) {
+        try {
+          const img = await loadImg(src);
+          ctx.drawImage(img, x, y, size, size);
+        } catch (err) {
+          console.warn('Skipped layer during export:', src, err);
+        }
+      }
+      ctx.font = `${Math.round(size * 0.08)}px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      state.stickers.forEach((s) => {
+        ctx.fillText(s.emoji, x + (s.x / 100) * size, y + (s.y / 100) * size);
+      });
+    }
+
+    async function snapshotCurrentChibi() {
+      const size = 600;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      await drawChibiLayers(ctx, 0, 0, size);
+      return canvas.toDataURL('image/png');
+    }
+
+    function renderDollhouse() {
+      const container = document.getElementById('dollhouse-chibis');
+      const countEl = document.getElementById('dollhouse-count');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (countEl) {
+        const n = state.dollhouseChibis.length;
+        countEl.textContent = `${n} / 4 ${n === 1 ? 'member' : 'members'} in room`;
+      }
+
+      state.dollhouseChibis.forEach((c, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'dh-chibi';
+        wrap.style.left = `${c.x}%`;
+        wrap.style.top = `${c.y}%`;
+
+        const img = document.createElement('img');
+        img.src = c.dataUrl;
+        img.alt = c.memberName;
+        wrap.appendChild(img);
+
+        const tag = document.createElement('div');
+        tag.className = 'dh-chibi-tag';
+        tag.textContent = c.memberName;
+        wrap.appendChild(tag);
+
+        wrap.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const rect = container.getBoundingClientRect();
+          const move = (ev) => {
+            const x = ((ev.clientX - rect.left) / rect.width) * 100;
+            const y = ((ev.clientY - rect.top) / rect.height) * 100;
+            c.x = Math.max(10, Math.min(90, x));
+            c.y = Math.max(18, Math.min(86, y));
+            wrap.style.left = `${c.x}%`;
+            wrap.style.top = `${c.y}%`;
+          };
+          const up = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+        });
+
+        wrap.addEventListener('dblclick', () => {
+          state.dollhouseChibis.splice(idx, 1);
+          renderDollhouse();
+        });
+
+        container.appendChild(wrap);
+      });
+    }
+
+    async function addCurrentChibiToDollhouse() {
+      const dataUrl = await snapshotCurrentChibi();
+      const existingIdx = state.dollhouseChibis.findIndex((c) => c.memberId === state.memberId);
+      const defaultSlots = [
+        { x: 24, y: 64 },
+        { x: 42, y: 68 },
+        { x: 60, y: 64 },
+        { x: 78, y: 68 },
+      ];
+
+      if (existingIdx >= 0) {
+        state.dollhouseChibis[existingIdx].dataUrl = dataUrl;
+      } else {
+        const slot = defaultSlots[state.dollhouseChibis.length % defaultSlots.length];
+        state.dollhouseChibis.push({
+          memberId: state.memberId,
+          memberName: state.memberName,
+          dataUrl,
+          x: slot.x,
+          y: slot.y,
+        });
+      }
+
+      applyEraToDollhouse(state.era);
+      renderDollhouse();
+      setScreen('dollhouse');
+    }
+
+    async function exportDollhousePNG() {
+      const w = 1200;
+      const h = 900;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      // Wall & floor
+      ctx.fillStyle = state.era.wallColor || '#fce7f3';
+      ctx.fillRect(0, 0, w, Math.round(h * 0.64));
+      ctx.fillStyle = state.era.floorColor || '#e7d1df';
+      ctx.fillRect(0, Math.round(h * 0.64), w, Math.round(h * 0.36));
+
+      if (state.era.roomBg) {
+        try {
+          const bg = await loadImg(state.era.roomBg);
+          ctx.drawImage(bg, 0, 0, w, h);
+        } catch (err) {
+          console.warn('Skipped dollhouse bg:', err);
+        }
+      }
+
+      // Draw each chibi inside the room
+      const chibiSize = Math.round(w * 0.34);
+      for (const c of state.dollhouseChibis) {
+        try {
+          const img = await loadImg(c.dataUrl);
+          const cx = (c.x / 100) * w - chibiSize / 2;
+          const cy = (c.y / 100) * h - chibiSize / 2;
+          ctx.drawImage(img, cx, cy, chibiSize, chibiSize);
+        } catch (err) {
+          console.warn('Skipped dollhouse chibi:', c.memberName, err);
+        }
+      }
+
+      // Era label pill
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.fillRect(w / 2 - 220, 26, 440, 50);
+      ctx.strokeStyle = '#f48cc0';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(w / 2 - 220, 26, 440, 50);
+      ctx.fillStyle = '#4b3154';
+      ctx.font = '700 26px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.era.label.toUpperCase(), w / 2, 52);
+
+      const link = document.createElement('a');
+      link.download = `xlov-dollhouse-${state.era.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function exportPolaroidPNG() {
+      const size = 900;
+      const pad = 48;
+      const bottomPad = 130;
+      const canvas = document.createElement('canvas');
+      canvas.width = size + pad * 2;
+      canvas.height = size + pad + bottomPad;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = state.era.tint || '#fce7f3';
+      ctx.fillRect(pad, pad, size, size);
+      if (state.bg) {
+        try {
+          const bgImg = await loadImg(state.bg);
+          ctx.drawImage(bgImg, pad, pad, size, size);
+        } catch (err) {
+          console.warn('Skipped bg during export:', state.bg, err);
+        }
+      }
+
+      await drawChibiLayers(ctx, pad, pad, size);
+
+      ctx.fillStyle = '#18131f';
+      ctx.font = '700 36px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.era.label.toUpperCase(), canvas.width / 2, pad + size + 68);
+
+      const link = document.createElement('a');
+      link.download = `xlov-${state.memberName.toLowerCase()}-${state.era.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    document.querySelectorAll('[data-screen]').forEach((btn) => {
+      btn.addEventListener('click', () => setScreen(btn.dataset.screen));
+    });
+
+    document.getElementById('btn-play')?.addEventListener('click', () => setScreen('eras'));
+    document.getElementById('btn-continue')?.addEventListener('click', () => {
+      applyEraToStage(state.era);
+      setScreen('studio');
+    });
+    document.getElementById('btn-clear-stickers')?.addEventListener('click', () => {
+      state.stickers = [];
+      renderStickers();
+    });
+    document.getElementById('btn-export-png')?.addEventListener('click', exportPolaroidPNG);
+    document.getElementById('btn-go-dollhouse')?.addEventListener('click', addCurrentChibiToDollhouse);
+    document.getElementById('btn-add-another')?.addEventListener('click', () => setScreen('home'));
+    document.getElementById('btn-clear-dollhouse')?.addEventListener('click', () => {
+      state.dollhouseChibis = [];
+      renderDollhouse();
+    });
+    document.getElementById('btn-export-dollhouse')?.addEventListener('click', exportDollhousePNG);
+
+    applyEraToStage(state.era);
+    updateCharacterName();
+    setLayer('layer-base', state.base);
+    setLayer('layer-mouth', state.mouth);
+    setLayer('layer-eyes', state.eyes);
+    setLayer('layer-outfit', state.outfit);
+    setLayer('layer-hair', state.hair);
+    renderMembers();
+    renderEras();
+    renderPickers();
+    renderStickerPicker();
+    renderDollhouse();
+  </script>
+</body>
+</html>
