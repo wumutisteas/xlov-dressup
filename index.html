@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XLOV Sticker Dress-Up Stage</title>
+  <style>
+    :root {
+      --bg-1: #fff3f8;
+      --bg-2: #eef7ff;
+      --ink: #24192b;
+      --card: #ffffff;
+      --accent: #ff5da2;
+      --accent-2: #7cc6fe;
+      --border: #24192b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, #ffd6e8 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, #d8f0ff 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+      gap: 16px;
+    }
+    header {
+      width: min(920px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      letter-spacing: 0.04em;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+      transition: transform 0.08s ease;
+    }
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .workspace {
+      width: min(920px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 250px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .polaroid {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 54px;
+      box-shadow: 0 10px 0 rgba(36, 25, 43, 0.14);
+      position: relative;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffeaf3 0%, #fffdf7 60%, #e6f5ff 100%);
+      touch-action: none;
+    }
+    .base-character {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    .chibi {
+      width: min(72%, 340px);
+      height: auto;
+      filter: drop-shadow(0 10px 0 rgba(36, 25, 43, 0.08));
+    }
+    .sticker {
+      position: absolute;
+      font-size: 42px;
+      line-height: 1;
+      cursor: grab;
+      user-select: none;
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+      filter: drop-shadow(0 3px 0 rgba(36, 25, 43, 0.18));
+      touch-action: none;
+    }
+    .sticker:active { cursor: grabbing; }
+    .caption-bar {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .tray {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 0 rgba(36, 25, 43, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tray h2 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sticker-btn {
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .hint {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.78;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>XLOV Sticker Dress-Up</h1>
+    <div class="controls">
+      <select id="memberSelect" aria-label="Choose member">
+        <option value="WUMUTI" data-color="#ff5da2">WUMUTI</option>
+        <option value="RUI" data-color="#ff9ebb">RUI</option>
+        <option value="HYUN" data-color="#58a6ff">HYUN</option>
+        <option value="HARU" data-color="#ffd166">HARU</option>
+        <option value="ALL" data-color="#b5838d">ALL</option>
+      </select>
+      <select id="eraSelect" aria-label="Choose era">
+        <option value="I'mma Be">I'mma Be</option>
+        <option value="1&Only">1&amp;Only</option>
+        <option value="UXLXVE">UXLXVE</option>
+        <option value="I,God">I,God</option>
+        <option value="i=!">i=!</option>
+      </select>
+      <button id="soundBtn" type="button">Sound: ON</button>
+      <button id="clearBtn" type="button">Clear</button>
+      <button id="snapBtn" class="primary" type="button">Snap PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="polaroid" id="polaroid">
+      <div class="stage" id="stage">
+        <div class="base-character">
+          <svg class="chibi" viewBox="0 0 240 280" role="img" aria-label="Cute chibi base">
+            <ellipse id="aura" cx="120" cy="148" rx="78" ry="88" fill="#ff5da2" opacity="0.18" />
+            <circle cx="120" cy="112" r="56" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+            <path d="M64 106 C68 48, 172 48, 176 106 C154 84, 86 84, 64 106 Z" fill="#24192b" />
+            <circle cx="98" cy="118" r="6" fill="#24192b" />
+            <circle cx="142" cy="118" r="6" fill="#24192b" />
+            <ellipse cx="84" cy="130" rx="8" ry="5" fill="#ff8fab" opacity="0.7" />
+            <ellipse cx="156" cy="130" rx="8" ry="5" fill="#ff8fab" opacity="0.7" />
+            <path d="M108 136 Q120 148 132 136" fill="none" stroke="#24192b" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M74 252 C78 190, 162 190, 166 252 Z" fill="#ffffff" stroke="#24192b" stroke-width="4" />
+          </svg>
+        </div>
+      </div>
+      <div class="caption-bar">
+        <span id="captionMember">WUMUTI</span>
+        <span id="captionEra">I'mma Be</span>
+      </div>
+    </section>
+
+    <aside class="tray">
+      <h2>Deco Stickers</h2>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <p class="hint">
+        Tap a sticker to add it. Drag to move, <strong>double-click</strong> to rotate 25°, or <strong>right-click</strong> to remove.
+      </p>
+    </aside>
+  </main>
+
+  <script>
+    const STICKERS = ["✨", "🎀", "💎", "🍓", "🖤", "🌸", "💫", "🧸", "💿", "🦋", "🍭", "⭐"];
+    const stage = document.getElementById("stage");
+    const stickerGrid = document.getElementById("stickerGrid");
+    const memberSelect = document.getElementById("memberSelect");
+    const eraSelect = document.getElementById("eraSelect");
+    const captionMember = document.getElementById("captionMember");
+    const captionEra = document.getElementById("captionEra");
+    const aura = document.getElementById("aura");
+    const soundBtn = document.getElementById("soundBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const snapBtn = document.getElementById("snapBtn");
+
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq = 660, duration = 0.08) {
+      if (!soundOn) return;
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function addSticker(emoji, xPct = 50, yPct = 50) {
+      const el = document.createElement("div");
+      el.className = "sticker";
+      el.textContent = emoji;
+      let rot = Math.round((Math.random() - 0.5) * 24);
+      el.style.left = xPct + "%";
+      el.style.top = yPct + "%";
+      el.style.setProperty("--rot", rot + "deg");
+
+      let dragging = false;
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        e.preventDefault();
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        playTone(740, 0.06);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        const x = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(4, Math.min(96, ((e.clientY - rect.top) / rect.height) * 100));
+        el.style.left = x + "%";
+        el.style.top = y + "%";
+      });
+      el.addEventListener("pointerup", () => { dragging = false; });
+      el.addEventListener("dblclick", () => {
+        rot = (rot + 25) % 360;
+        el.style.setProperty("--rot", rot + "deg");
+        playTone(880, 0.07);
+      });
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        el.remove();
+        playTone(420, 0.08);
+      });
+
+      stage.appendChild(el);
+      playTone(580, 0.07);
+    }
+
+    STICKERS.forEach((emoji) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sticker-btn";
+      btn.textContent = emoji;
+      btn.addEventListener("click", () => {
+        addSticker(emoji, 25 + Math.random() * 50, 25 + Math.random() * 50);
+      });
+      stickerGrid.appendChild(btn);
+    });
+
+    memberSelect.addEventListener("change", () => {
+      const opt = memberSelect.selectedOptions[0];
+      captionMember.textContent = memberSelect.value;
+      aura.setAttribute("fill", opt.dataset.color || "#ff5da2");
+      playTone(520, 0.08);
+    });
+
+    eraSelect.addEventListener("change", () => {
+      captionEra.textContent = eraSelect.value;
+      playTone(620, 0.08);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      stage.querySelectorAll(".sticker").forEach((s) => s.remove());
+      playTone(360, 0.1);
+    });
+
+    snapBtn.addEventListener("click", () => {
+      playTone(980, 0.12);
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 1040;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const grad = ctx.createLinearGradient(0, 32, 0, 880);
+      grad.addColorStop(0, "#ffeaf3");
+      grad.addColorStop(0.6, "#fffdf7");
+      grad.addColorStop(1, "#e6f5ff");
+      ctx.fillStyle = grad;
+      ctx.fillRect(32, 32, 736, 848);
+
+      ctx.fillStyle = memberSelect.selectedOptions[0].dataset.color || "#ff5da2";
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      ctx.ellipse(400, 490, 210, 240, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.font = "84px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      stage.querySelectorAll(".sticker").forEach((s) => {
+        const x = 32 + (parseFloat(s.style.left) / 100) * 736;
+        const y = 32 + (parseFloat(s.style.top) / 100) * 848;
+        ctx.fillText(s.textContent, x, y);
+      });
+
+      ctx.fillStyle = "#24192b";
+      ctx.font = "700 34px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(captionMember.textContent, 42, 965);
+      ctx.textAlign = "right";
+      ctx.fillText(captionEra.textContent, 758, 965);
+
+      const link = document.createElement("a");
+      link.download = `xlov-${captionMember.textContent.toLowerCase()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    addSticker("✨", 28, 30);
+    addSticker("🎀", 70, 26);
+    addSticker("💎", 68, 72);
+  </script>
+</body>
+</html>
