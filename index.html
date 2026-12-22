@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XLOV Stage & Fit Dress-Up</title>
+  <style>
+    :root {
+      --bg-1: #fff3f8;
+      --bg-2: #eef7ff;
+      --ink: #24192b;
+      --card: #ffffff;
+      --accent: #ff5da2;
+      --border: #24192b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, #ffd6e8 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, #d8f0ff 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+    .screen {
+      display: none;
+      width: min(920px, 100%);
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .screen.active { display: flex; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    .subtitle {
+      margin: -10px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.78;
+      text-align: center;
+    }
+
+    button, select {
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.08s ease;
+    }
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.15rem;
+      padding: 14px 42px;
+    }
+
+    /* SCREEN 1: 4 CHIBIS HOME */
+    .chibi-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .chibi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .chibi-card {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 10px 10px;
+      box-shadow: 0 6px 0 rgba(36, 25, 43, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .chibi-card svg { width: 100%; max-width: 120px; height: auto; }
+    .chibi-name { font-weight: 800; font-size: 0.9rem; letter-spacing: 0.06em; }
+
+    /* SCREEN 2: PERFORMANCE SELECT */
+    .song-grid {
+      width: min(640px, 100%);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .song-grid { grid-template-columns: 1fr; }
+    }
+    .song-btn {
+      border-radius: 20px;
+      padding: 20px 16px;
+      font-size: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+    }
+    .song-btn span.tag {
+      font-size: 0.78rem;
+      opacity: 0.72;
+      font-weight: 600;
+    }
+
+    /* SCREEN 3: OUTFIT & STICKER STAGE */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .workspace {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .polaroid {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 54px;
+      box-shadow: 0 10px 0 rgba(36, 25, 43, 0.14);
+      position: relative;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffeaf3 0%, #fffdf7 60%, #e6f5ff 100%);
+      touch-action: none;
+    }
+    .base-character {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    .chibi-main {
+      width: min(72%, 320px);
+      height: auto;
+      filter: drop-shadow(0 10px 0 rgba(36, 25, 43, 0.08));
+    }
+    .sticker {
+      position: absolute;
+      font-size: 42px;
+      line-height: 1;
+      cursor: grab;
+      user-select: none;
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+      filter: drop-shadow(0 3px 0 rgba(36, 25, 43, 0.18));
+      touch-action: none;
+    }
+    .sticker:active { cursor: grabbing; }
+    .caption-bar {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .tray {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 0 rgba(36, 25, 43, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tray h2 { margin: 0; font-size: 0.95rem; }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .fit-btn {
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .fit-btn.selected {
+      background: var(--accent);
+      color: #fff;
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sticker-btn {
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 1.35rem;
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .hint { margin: 0; font-size: 0.78rem; opacity: 0.78; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: HOME (4 CHIBIS + PLAY) -->
+  <section class="screen active" id="homeScreen">
+    <h1>XLOV DRESS-UP STAGE</h1>
+    <p class="subtitle">Pick your performance &amp; style the fit ✨</p>
+    <div class="chibi-row">
+      <div class="chibi-card">
+        <svg viewBox="0 0 200 220" aria-label="Wumuti">
+          <ellipse cx="100" cy="118" rx="68" ry="74" fill="#ff5da2" opacity="0.2" />
+          <circle cx="100" cy="92" r="46" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+          <path d="M54 88 C58 38, 142 38, 146 88 C128 70, 72 70, 54 88 Z" fill="#24192b" />
+          <circle cx="82" cy="98" r="5" fill="#24192b" />
+          <circle cx="118" cy="98" r="5" fill="#24192b" />
+          <path d="M90 112 Q100 122 110 112" fill="none" stroke="#24192b" stroke-width="3" stroke-linecap="round" />
+          <path d="M62 204 C66 154, 134 154, 138 204 Z" fill="#ff5da2" stroke="#24192b" stroke-width="4" />
+        </svg>
+        <span class="chibi-name">WUMUTI</span>
+      </div>
+      <div class="chibi-card">
+        <svg viewBox="0 0 200 220" aria-label="Rui">
+          <ellipse cx="100" cy="118" rx="68" ry="74" fill="#ff9ebb" opacity="0.25" />
+          <circle cx="100" cy="92" r="46" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+          <path d="M54 88 C58 38, 142 38, 146 88 C128 70, 72 70, 54 88 Z" fill="#3a2334" />
+          <circle cx="82" cy="98" r="5" fill="#24192b" />
+          <circle cx="118" cy="98" r="5" fill="#24192b" />
+          <path d="M90 112 Q100 122 110 112" fill="none" stroke="#24192b" stroke-width="3" stroke-linecap="round" />
+          <path d="M62 204 C66 154, 134 154, 138 204 Z" fill="#ff9ebb" stroke="#24192b" stroke-width="4" />
+        </svg>
+        <span class="chibi-name">RUI</span>
+      </div>
+      <div class="chibi-card">
+        <svg viewBox="0 0 200 220" aria-label="Hyun">
+          <ellipse cx="100" cy="118" rx="68" ry="74" fill="#58a6ff" opacity="0.22" />
+          <circle cx="100" cy="92" r="46" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+          <path d="M54 88 C58 38, 142 38, 146 88 C128 70, 72 70, 54 88 Z" fill="#1e2436" />
+          <circle cx="82" cy="98" r="5" fill="#24192b" />
+          <circle cx="118" cy="98" r="5" fill="#24192b" />
+          <path d="M90 112 Q100 122 110 112" fill="none" stroke="#24192b" stroke-width="3" stroke-linecap="round" />
+          <path d="M62 204 C66 154, 134 154, 138 204 Z" fill="#58a6ff" stroke="#24192b" stroke-width="4" />
+        </svg>
+        <span class="chibi-name">HYUN</span>
+      </div>
+      <div class="chibi-card">
+        <svg viewBox="0 0 200 220" aria-label="Haru">
+          <ellipse cx="100" cy="118" rx="68" ry="74" fill="#ffd166" opacity="0.28" />
+          <circle cx="100" cy="92" r="46" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+          <path d="M54 88 C58 38, 142 38, 146 88 C128 70, 72 70, 54 88 Z" fill="#4a3b2c" />
+          <circle cx="82" cy="98" r="5" fill="#24192b" />
+          <circle cx="118" cy="98" r="5" fill="#24192b" />
+          <path d="M90 112 Q100 122 110 112" fill="none" stroke="#24192b" stroke-width="3" stroke-linecap="round" />
+          <path d="M62 204 C66 154, 134 154, 138 204 Z" fill="#ffd166" stroke="#24192b" stroke-width="4" />
+        </svg>
+        <span class="chibi-name">HARU</span>
+      </div>
+    </div>
+    <button id="playBtn" class="primary" type="button">PLAY</button>
+  </section>
+
+  <!-- SCREEN 2: PERFORMANCE SELECT -->
+  <section class="screen" id="perfScreen">
+    <h1>Pick the Performance</h1>
+    <p class="subtitle">Choose the song stage first, then pick your fit</p>
+    <div class="song-grid">
+      <button class="song-btn" type="button" data-song="Tooth Gem Chiwawa" data-bg="linear-gradient(180deg, #ffeaf6 0%, #fffdf7 60%, #ffe6f0 100%)">
+        💎 Tooth Gem Chiwawa
+        <span class="tag">sparkly &amp; playful</span>
+      </button>
+      <button class="song-btn" type="button" data-song="Hush" data-bg="linear-gradient(180deg, #e7ecff 0%, #f8f5ff 60%, #e4e9ff 100%)">
+        🤫 Hush
+        <span class="tag">soft &amp; dreamy</span>
+      </button>
+      <button class="song-btn" type="button" data-song="Serve" data-bg="linear-gradient(180deg, #ffe6f2 0%, #fff5e6 60%, #e6f7ff 100%)">
+        ✨ Serve
+        <span class="tag">runway glam</span>
+      </button>
+      <button class="song-btn" type="button" data-song="Rizz" data-bg="linear-gradient(180deg, #fff0f3 0%, #f7e8ff 60%, #e3f2fd 100%)">
+        🖤 Rizz
+        <span class="tag">bold &amp; sleek</span>
+      </button>
+    </div>
+    <button id="backHomeBtn" type="button">← Back</button>
+  </section>
+
+  <!-- SCREEN 3: FIT & STICKER DRESS-UP -->
+  <section class="screen" id="dressScreen">
+    <div class="top-bar">
+      <button id="backPerfBtn" type="button">← Change Song</button>
+      <div class="controls">
+        <select id="memberSelect" aria-label="Choose member">
+          <option value="WUMUTI" data-color="#ff5da2">WUMUTI</option>
+          <option value="RUI" data-color="#ff9ebb">RUI</option>
+          <option value="HYUN" data-color="#58a6ff">HYUN</option>
+          <option value="HARU" data-color="#ffd166">HARU</option>
+        </select>
+        <button id="clearBtn" type="button">Clear</button>
+        <button id="snapBtn" class="primary" style="padding: 8px 18px; font-size: 0.95rem;" type="button">Snap PNG</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="polaroid">
+        <div class="stage" id="stage">
+          <div class="base-character">
+            <svg class="chibi-main" viewBox="0 0 240 280" role="img" aria-label="Chibi dress-up">
+              <ellipse id="aura" cx="120" cy="148" rx="78" ry="88" fill="#ff5da2" opacity="0.18" />
+              <circle cx="120" cy="112" r="56" fill="#fff0e6" stroke="#24192b" stroke-width="4" />
+              <path d="M64 106 C68 48, 172 48, 176 106 C154 84, 86 84, 64 106 Z" fill="#24192b" />
+              <circle cx="98" cy="118" r="6" fill="#24192b" />
+              <circle cx="142" cy="118" r="6" fill="#24192b" />
+              <ellipse cx="84" cy="130" rx="8" ry="5" fill="#ff8fab" opacity="0.7" />
+              <ellipse cx="156" cy="130" rx="8" ry="5" fill="#ff8fab" opacity="0.7" />
+              <path d="M108 136 Q120 148 132 136" fill="none" stroke="#24192b" stroke-width="3.5" stroke-linecap="round" />
+              <path id="outfitShape" d="M74 252 C78 190, 162 190, 166 252 Z" fill="#ffffff" stroke="#24192b" stroke-width="4" />
+            </svg>
+          </div>
+        </div>
+        <div class="caption-bar">
+          <span id="captionMember">WUMUTI</span>
+          <span id="captionSong">Tooth Gem Chiwawa</span>
+        </div>
+      </section>
+
+      <aside class="tray">
+        <h2>1. Pick the Fit</h2>
+        <div class="fit-grid" id="fitGrid">
+          <button class="fit-btn selected" type="button" data-outfit="#ffffff">Clean White</button>
+          <button class="fit-btn" type="button" data-outfit="#ff5da2">Pink Stage</button>
+          <button class="fit-btn" type="button" data-outfit="#24192b">Dark Sleek</button>
+          <button class="fit-btn" type="button" data-outfit="#7cc6fe">Sky Denim</button>
+        </div>
+        <h2>2. Add Stickers</h2>
+        <div class="sticker-grid" id="stickerGrid"></div>
+        <p class="hint">Tap a sticker to add. Drag to move, <strong>double-click</strong> to rotate, or <strong>right-click</strong> to remove.</p>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    const homeScreen = document.getElementById("homeScreen");
+    const perfScreen = document.getElementById("perfScreen");
+    const dressScreen = document.getElementById("dressScreen");
+    const playBtn = document.getElementById("playBtn");
+    const backHomeBtn = document.getElementById("backHomeBtn");
+    const backPerfBtn = document.getElementById("backPerfBtn");
+    const stage = document.getElementById("stage");
+    const stickerGrid = document.getElementById("stickerGrid");
+    const memberSelect = document.getElementById("memberSelect");
+    const captionMember = document.getElementById("captionMember");
+    const captionSong = document.getElementById("captionSong");
+    const aura = document.getElementById("aura");
+    const outfitShape = document.getElementById("outfitShape");
+    const clearBtn = document.getElementById("clearBtn");
+    const snapBtn = document.getElementById("snapBtn");
+
+    function showScreen(target) {
+      [homeScreen, perfScreen, dressScreen].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    playBtn.addEventListener("click", () => showScreen(perfScreen));
+    backHomeBtn.addEventListener("click", () => showScreen(homeScreen));
+    backPerfBtn.addEventListener("click", () => showScreen(perfScreen));
+
+    document.querySelectorAll(".song-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        captionSong.textContent = btn.dataset.song;
+        stage.style.background = btn.dataset.bg;
+        showScreen(dressScreen);
+      });
+    });
+
+    document.querySelectorAll(".fit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".fit-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        outfitShape.setAttribute("fill", btn.dataset.outfit);
+      });
+    });
+
+    memberSelect.addEventListener("change", () => {
+      const opt = memberSelect.selectedOptions[0];
+      captionMember.textContent = memberSelect.value;
+      aura.setAttribute("fill", opt.dataset.color || "#ff5da2");
+    });
+
+    const STICKERS = ["✨", "🎀", "💎", "🍓", "🖤", "🌸", "💫", "🧸", "💿", "🦋", "🍭", "⭐"];
+    function addSticker(emoji, xPct = 50, yPct = 50) {
+      const el = document.createElement("div");
+      el.className = "sticker";
+      el.textContent = emoji;
+      let rot = Math.round((Math.random() - 0.5) * 24);
+      el.style.left = xPct + "%";
+      el.style.top = yPct + "%";
+      el.style.setProperty("--rot", rot + "deg");
+      let dragging = false;
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        e.preventDefault();
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        el.style.left = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100)) + "%";
+        el.style.top = Math.max(4, Math.min(96, ((e.clientY - rect.top) / rect.height) * 100)) + "%";
+      });
+      el.addEventListener("pointerup", () => { dragging = false; });
+      el.addEventListener("dblclick", () => {
+        rot = (rot + 25) % 360;
+        el.style.setProperty("--rot", rot + "deg");
+      });
+      el.addEventListener("contextmenu", (e) => { e.preventDefault(); el.remove(); });
+      stage.appendChild(el);
+    }
+
+    STICKERS.forEach((emoji) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sticker-btn";
+      btn.textContent = emoji;
+      btn.addEventListener("click", () => addSticker(emoji, 25 + Math.random() * 50, 25 + Math.random() * 50));
+      stickerGrid.appendChild(btn);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      stage.querySelectorAll(".sticker").forEach((s) => s.remove());
+    });
+
+    snapBtn.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 1040;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffeaf3";
+      ctx.fillRect(32, 32, 736, 848);
+      ctx.font = "84px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      stage.querySelectorAll(".sticker").forEach((s) => {
+        ctx.fillText(s.textContent, 32 + (parseFloat(s.style.left) / 100) * 736, 32 + (parseFloat(s.style.top) / 100) * 848);
+      });
+      ctx.fillStyle = "#24192b";
+      ctx.font = "700 32px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(captionMember.textContent, 42, 965);
+      ctx.textAlign = "right";
+      ctx.fillText(captionSong.textContent, 758, 965);
+      const link = document.createElement("a");
+      link.download = `xlov-${captionMember.textContent.toLowerCase()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
